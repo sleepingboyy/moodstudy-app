@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodStudy+ Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <div id="auth-layer" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 xl:px-8">
+        <div class="max-w-md w-full space-y-8 bg-white p-8 rounded-xl shadow-lg">
+            <div class="text-center">
+                <h2 class="text-3xl font-extrabold text-indigo-600">MoodStudy+</h2>
+                <p id="auth-title" class="mt-2 text-sm text-gray-600">Masuk ke akun mahasiswa Anda</p>
+            </div>
+            
+            <form id="auth-form" class="mt-8 space-y-4">
+                <div id="name-field" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700">Nama Lengkap</label>
+                    <input type="text" id="auth-nama" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Email</label>
+                    <input type="email" id="auth-email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="auth-password" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none">Login</button>
+            </form>
+            <div class="text-center text-sm">
+                <button id="toggle-auth-mode" class="text-indigo-600 hover:underline">Belum punya akun? Registrasi disini</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboard-layer" class="hidden min-h-screen flex flex-col">
+        <nav class="bg-indigo-600 text-white shadow-md px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold">MoodStudy+ Dashboard</h1>
+            <div class="flex items-center space-x-4">
+                <span id="user-display-name" class="font-medium">Mahasiswa</span>
+                <button onclick="logout()" class="bg-indigo-700 hover:bg-indigo-800 px-3 py-1.5 rounded-md text-sm transition">Logout</button>
+            </div>
+        </nav>
+
+        <div class="flex-1 max-w-7xl w-full mx-auto p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">Bagaimana Mood Kamu Hari Ini?</h3>
+                    <p class="text-xs text-gray-500 mb-4">Sistem akan menyesuaikan rekomendasi belajar berdasarkan mood kamu.</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="updateMood('Semangat')" class="p-3 bg-orange-50 hover:bg-orange-100 border border-orange-200 rounded-lg text-center transition">
+                            <span class="block text-2xl">🔥</span><span class="text-sm font-semibold text-orange-700">Semangat</span>
+                        </button>
+                        <button onclick="updateMood('Senang')" class="p-3 bg-green-50 hover:bg-green-100 border border-green-200 rounded-lg text-center transition">
+                            <span class="block text-2xl">✨</span><span class="text-sm font-semibold text-green-700">Senang</span>
+                        </button>
+                        <button onclick="updateMood('Stres')" class="p-3 bg-red-50 hover:bg-red-100 border border-red-200 rounded-lg text-center transition">
+                            <span class="block text-2xl">🤯</span><span class="text-sm font-semibold text-red-700">Stres</span>
+                        </button>
+                        <button onclick="updateMood('Sedih')" class="p-3 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-center transition">
+                            <span class="block text-2xl">😢</span><span class="text-sm font-semibold text-blue-700">Sedih</span>
+                        </button>
+                    </div>
+                    <div class="mt-4 p-3 bg-gray-50 rounded-md text-sm text-gray-700 text-center">
+                        Mood Terkini: <span id="current-mood-text" class="font-bold text-indigo-600">Semangat</span>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Tambah Tugas & Deadline</h3>
+                    <form id="task-form" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600">Nama Tugas Kuliah</label>
+                            <input type="text" id="task-name" required class="mt-1 block w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600">Batas Waktu (Deadline)</label>
+                            <input type="date" id="task-deadline" required class="mt-1 block w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600">Tingkat Kesulitan</label>
+                            <select id="task-difficulty" class="mt-1 block w-full px-3 py-1.5 border border-gray-300 rounded-md text-sm">
+                                <option value="Mudah">Mudah (Ringan)</option>
+                                <option value="Sedang">Sedang</option>
+                                <option value="Sulit">Sulit (Berat)</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md text-sm font-medium transition">Simpan Tugas</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-6 rounded-xl border border-indigo-100">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-lg font-bold text-indigo-900 flex items-center">
+                            🧠 Smart Prioritas Recommendation
+                        </h3>
+                        <span id="algorithm-badge" class="px-2.5 py-0.5 bg-indigo-200 text-indigo-800 text-xs rounded-full font-semibold">Mode Algoritma</span>
+                    </div>
+                    <p class="text-xs text-indigo-700 mb-4">Urutan pengerjaan tugas terbaik yang disesuaikan secara otomatis dengan psikologi emosional harian dan urgensi tugas Anda.</p>
+                    <div id="recommendation-list" class="space-y-2">
+                        </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Semua Daftar Tugas Kamu</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200 text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left font-medium text-gray-500">Tugas</th>
+                                    <th class="px-4 py-2 text-left font-medium text-gray-500">Deadline</th>
+                                    <th class="px-4 py-2 text-left font-medium text-gray-500">Bobot</th>
+                                    <th class="px-4 py-2 text-left font-medium text-gray-500">Status</th>
+                                    <th class="px-4 py-2 text-center font-medium text-gray-500">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="task-table-body" class="divide-y divide-gray-100">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let isRegisterMode = false;
+
+        const authLayer = document.getElementById('auth-layer');
+        const dashboardLayer = document.getElementById('dashboard-layer');
+        const authForm = document.getElementById('auth-form');
+        const toggleAuthBtn = document.getElementById('toggle-auth-mode');
+        const nameField = document.getElementById('name-field');
+        const authTitle = document.getElementById('auth-title');
+        const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+        // Toggle Login vs Registrasi
+        toggleAuthBtn.addEventListener('click', () => {
+            isRegisterMode = !isRegisterMode;
+            if (isRegisterMode) {
+                nameField.classList.remove('hidden');
+                authTitle.innerText = 'Buat akun mahasiswa baru';
+                authSubmitBtn.innerText = 'Registrasi Akun';
+                toggleAuthBtn.innerText = 'Sudah punya akun? Login disini';
+            } else {
+                nameField.classList.add('hidden');
+                authTitle.innerText = 'Masuk ke akun mahasiswa Anda';
+                authSubmitBtn.innerText = 'Login';
+                toggleAuthBtn.innerText = 'Belum punya akun? Registrasi disini';
+            }
+        });
+
+        // Handler Autentikasi
+        authForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+            
+            if (isRegisterMode) {
+                const nama = document.getElementById('auth-nama').value;
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nama, email, password })
+                });
+                const data = await response.json();
+                alert(data.message);
+                if (response.ok) toggleAuthBtn.click();
+            } else {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    currentUser = data.user;
+                    initDashboard();
+                } else {
+                    alert(data.message);
+                }
+            }
+        });
+
+        // Inisialisasi Tampilan Dashboard
+        function initDashboard() {
+            authLayer.classList.add('hidden');
+            dashboardLayer.classList.remove('hidden');
+            document.getElementById('user-display-name').innerText = currentUser.nama;
+            loadTaskData();
+            loadRecommendations();
+        }
+
+        // Simpan Tugas Baru
+        document.getElementById('task-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nama_tugas = document.getElementById('task-name').value;
+            const deadline = document.getElementById('task-deadline').value;
+            const kesulitan = document.getElementById('task-difficulty').value;
+
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_user: currentUser.id_user, nama_tugas, deadline, kesulitan })
+            });
+            if (response.ok) {
+                document.getElementById('task-form').reset();
+                loadTaskData();
+                loadRecommendations();
+            }
+        });
+
+        // Perbarui Kondisi Mood
+        async function updateMood(jenis_mood) {
+            const response = await fetch('/api/mood', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_user: currentUser.id_user, jenis_mood })
+            });
+            if (response.ok) {
+                document.getElementById('current-mood-text').innerText = jenis_mood;
+                loadRecommendations();
+            }
+        }
+
+        // Ambil Data Tugas dari Server
+        async function loadTaskData() {
+            const response = await fetch(`/api/tasks/${currentUser.id_user}`);
+            const tasks = await response.json();
+            const tbody = document.getElementById('task-table-body');
+            tbody.innerHTML = '';
+
+            if (tasks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-4 text-center text-gray-400">Belum ada daftar tugas kuliah.</td></tr>`;
+                return;
+            }
+
+            tasks.forEach(task => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4 py-3 font-medium text-gray-800">${task.nama_tugas}</td>
+                    <td class="px-4 py-3 text-gray-600">${task.deadline}</td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700">${task.kesulitan}</span></td>
+                    <td class="px-4 py-3"><span class="text-xs font-bold ${task.status === 'Selesai' ? 'text-green-600' : 'text-amber-600'}">${task.status}</span></td>
+                    <td class="px-4 py-3 text-center space-x-2">
+                        ${task.status !== 'Selesai' ? `<button onclick="toggleTaskStatus(${task.id_tugas}, 'Selesai')" class="text-xs bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600">Selesai</button>` : ''}
+                        <button onclick="deleteTask(${task.id_tugas})" class="text-xs bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">Hapus</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Ambil Data Rekomendasi Berdasarkan Algoritma SKPL
+        async function loadRecommendations() {
+            const response = await fetch(`/api/recommendations/${currentUser.id_user}`);
+            const data = await response.json();
+            
+            const recList = document.getElementById('recommendation-list');
+            const algoBadge = document.getElementById('algorithm-badge');
+            recList.innerHTML = '';
+
+            document.getElementById('current-mood-text').innerText = data.mood;
+
+            // Set Info Label Mode Aturan Algoritma di UI
+            if (data.mood === 'Semangat') algoBadge.innerText = 'Prioritas: Tugas Terberat';
+            else if (data.mood === 'Senang') algoBadge.innerText = 'Prioritas: Deadline Terdekat';
+            else if (data.mood === 'Stres') algoBadge.innerText = 'Prioritas: Tugas Ringan/Mudah';
+            else if (data.mood === 'Sedih') algoBadge.innerText = 'Prioritas: Urgen Hampir Batas';
+
+            if (data.recommendations.length === 0) {
+                recList.innerHTML = `<div class="text-sm text-indigo-900/60 p-3 text-center">Luar biasa! Tidak ada beban tanggungan tugas aktif saat ini.</div>`;
+                return;
+            }
+
+            data.recommendations.forEach((task, index) => {
+                const item = document.createElement('div');
+                item.className = "flex justify-between items-center p-3 bg-white border border-indigo-100 rounded-lg shadow-sm";
+                item.innerHTML = `
+                    <div class="flex items-center space-x-3">
+                        <span class="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-600 text-white font-bold text-xs">${index + 1}</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800 text-sm">${task.nama_tugas}</h4>
+                            <p class="text-xs text-gray-500">Tenggat: ${task.deadline} • Bobot: ${task.kesulitan}</p>
+                        </div>
+                    </div>
+                    <button onclick="toggleTaskStatus(${task.id_tugas}, 'Selesai')" class="text-xs text-indigo-600 hover:text-indigo-800 font-semibold bg-indigo-50 px-2.5 py-1 rounded">Checklist Selesai</button>
+                `;
+                recList.appendChild(item);
+            });
+        }
+
+        async function toggleTaskStatus(id_tugas, status) {
+            await fetch(`/api/tasks/${id_tugas}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            });
+            loadTaskData();
+            loadRecommendations();
+        }
+
+        async function deleteTask(id_tugas) {
+            if (confirm('Apakah Anda yakin ingin menghapus data tugas kuliah ini?')) {
+                await fetch(`/api/tasks/${id_tugas}`, { method: 'DELETE' });
+                loadTaskData();
+                loadRecommendations();
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            authForm.reset();
+            dashboardLayer.classList.add('hidden');
+            authLayer.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
